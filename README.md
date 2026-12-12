@@ -37,3 +37,7 @@ Además el modelo puede disparar animaciones con etiquetas al inicio de su respu
 ## Herramientas de IA usadas
 
 Herramientas de IA usadas: Claude (Anthropic) para generar código y arte SVG
+
+## Backend de monitoreo (`backend/`)
+
+Servicio aparte (Node 22 + TypeScript + Fastify + WebSocket + SQLite) con puntaje de riesgo en tiempo real, triggers por palabra clave, señales conductuales, check-in opt-in, alertas al establecimiento y retención de texto de 48 h. Usa este mismo `prompts/system.md`. Ver [backend/README.md](backend/README.md) y el contrato para el front en [backend/docs/API.md](backend/docs/API.md).
