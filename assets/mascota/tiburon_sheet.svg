@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 880" width="1200" height="880" font-family="Segoe UI, Arial, sans-serif">
+  <!-- Paleta: celeste #8ED1F0, blanco #FFFFFF, azul oscuro #1F2A44 -->
+  <defs>
+    <path id="cuerpo" d="M200 110 C290 110 330 200 325 270 C320 335 265 350 200 350 C135 350 80 335 75 270 C70 200 110 110 200 110 Z"/>
+    <clipPath id="recorte"><use href="#cuerpo"/></clipPath>
+    <g id="base">
+      <g stroke="#1F2A44" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M300 300 Q345 285 360 245 Q362 285 335 300 Q365 315 365 345 Q340 320 300 318 Z" fill="#8ED1F0"/>
+        <path d="M165 118 Q200 50 240 70 Q225 95 235 125 Z" fill="#8ED1F0"/>
+        <path d="M85 270 Q50 280 45 310 Q75 305 95 295 Z" fill="#8ED1F0"/>
+        <path d="M315 270 Q350 280 355 310 Q325 305 305 295 Z" fill="#8ED1F0"/>
+      </g>
+      <use href="#cuerpo" fill="#8ED1F0"/>
+      <g clip-path="url(#recorte)">
+        <ellipse cx="200" cy="345" rx="105" ry="70" fill="#FFFFFF" stroke="#1F2A44" stroke-width="8"/>
+      </g>
+      <use href="#cuerpo" fill="none" stroke="#1F2A44" stroke-width="8" stroke-linejoin="round"/>
+    </g>
+    <!-- boca sonriente con un colmillo -->
+    <g id="boca-feliz">
+      <path d="M172 222 Q200 256 228 222 Z" fill="#1F2A44" stroke="#1F2A44" stroke-width="6" stroke-linejoin="round"/>
+    </g>
+  </defs>
+  <rect width="1200" height="880" fill="#FFFFFF"/>
+
+  <!-- 1. Feliz -->
+  <g transform="translate(0,0)">
+    <use href="#base"/>
+    <circle cx="160" cy="195" r="11" fill="#1F2A44"/>
+    <circle cx="240" cy="195" r="11" fill="#1F2A44"/>
+    <use href="#boca-feliz"/>
+    <text x="200" y="400" text-anchor="middle" font-size="26" fill="#1F2A44">1 · feliz</text>
+  </g>
+
+  <!-- 2. Contenta (ojos cerrados) -->
+  <g transform="translate(400,0)">
+    <use href="#base"/>
+    <path d="M146 200 Q160 182 174 200" fill="none" stroke="#1F2A44" stroke-width="7" stroke-linecap="round"/>
+    <path d="M226 200 Q240 182 254 200" fill="none" stroke="#1F2A44" stroke-width="7" stroke-linecap="round"/>
+    <use href="#boca-feliz"/>
+    <text x="200" y="400" text-anchor="middle" font-size="26" fill="#1F2A44">2 · contenta</text>
+  </g>
+
+  <!-- 3. Hablando -->
+  <g transform="translate(800,0)">
+    <use href="#base"/>
+    <circle cx="160" cy="195" r="11" fill="#1F2A44"/>
+    <circle cx="240" cy="195" r="11" fill="#1F2A44"/>
+    <ellipse cx="200" cy="232" rx="16" ry="13" fill="#1F2A44"/>
+    <text x="200" y="400" text-anchor="middle" font-size="26" fill="#1F2A44">3 · hablando</text>
+  </g>
+
+  <!-- 4. Preocupada -->
+  <g transform="translate(0,440)">
+    <use href="#base"/>
+    <path d="M142 182 L174 170" stroke="#1F2A44" stroke-width="7" stroke-linecap="round"/>
+    <path d="M258 182 L226 170" stroke="#1F2A44" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="160" cy="200" r="10" fill="#1F2A44"/>
+    <circle cx="240" cy="200" r="10" fill="#1F2A44"/>
+    <path d="M178 236 Q189 226 200 236 Q211 246 222 236" fill="none" stroke="#1F2A44" stroke-width="6" stroke-linecap="round"/>
+    <text x="200" y="400" text-anchor="middle" font-size="26" fill="#1F2A44">4 · preocupada (amarillo)</text>
+  </g>
+
+  <!-- 5. Cuidando / deriva (mano en el pecho, corazón) -->
+  <g transform="translate(400,440)">
+    <use href="#base"/>
+    <path d="M146 198 Q160 186 174 198" fill="none" stroke="#1F2A44" stroke-width="7" stroke-linecap="round"/>
+    <path d="M226 198 Q240 186 254 198" fill="none" stroke="#1F2A44" stroke-width="7" stroke-linecap="round"/>
+    <path d="M184 228 Q200 242 216 228" fill="none" stroke="#1F2A44" stroke-width="6" stroke-linecap="round"/>
+    <path d="M200 315 C185 300 170 290 178 278 C185 268 197 272 200 280 C203 272 215 268 222 278 C230 290 215 300 200 315 Z" fill="#8ED1F0" stroke="#1F2A44" stroke-width="6" stroke-linejoin="round"/>
+    <text x="200" y="400" text-anchor="middle" font-size="26" fill="#1F2A44">5 · te cuido (deriva)</text>
+  </g>
+
+  <!-- 6. Dormida (modo descanso) -->
+  <g transform="translate(800,440)">
+    <use href="#base"/>
+    <path d="M146 198 Q160 210 174 198" fill="none" stroke="#1F2A44" stroke-width="7" stroke-linecap="round"/>
+    <path d="M226 198 Q240 210 254 198" fill="none" stroke="#1F2A44" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="200" cy="234" rx="8" ry="6" fill="#1F2A44"/>
+    <text x="275" y="140" font-size="34" font-weight="700" fill="#1F2A44">z</text>
+    <text x="300" y="105" font-size="26" font-weight="700" fill="#1F2A44">z</text>
+    <text x="200" y="400" text-anchor="middle" font-size="26" fill="#1F2A44">6 · a dormir</text>
+  </g>
+</svg>
