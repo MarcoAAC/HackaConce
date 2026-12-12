@@ -53,7 +53,7 @@
       svg.classList.remove('come');
       setCara('contenta'); setTimeout(() => { if (!dormida) setCara('feliz'); }, 1500);
     },
-    duerme() { clearTimeout(timerCara); dormida = true; setCara('dormida'); actualizarBoca(); estadoEl.textContent = 'zzz… (toca al tiburón para despertarlo)'; },
+    duerme() { clearTimeout(timerCara); dormida = true; setCara('dormida'); actualizarBoca(); estadoEl.textContent = 'zzz… (toca a Seeu para despertarlo)'; },
     despierta() { despertar(); },
     preocupada() { caraTemporal('preocupada', 9000); },
     cuido() { caraTemporal('cuido', 12000); },
@@ -151,7 +151,7 @@
   }
   function pintarHistorial() {
     historialEl.textContent = '';
-    if (!historial.length) burbuja('bot', '¡Hola! Soy tu tiburón 🦈 Puedes contarme cómo estás o pedirme que salte, coma o duerma.');
+    if (!historial.length) burbuja('bot', '¡Hola! Soy Seeu 🦈 Puedes contarme cómo estás o pedirme que salte, coma o duerma.');
     for (const m of historial) burbuja(m.role === 'user' ? 'yo' : 'bot', m.content);
   }
 
