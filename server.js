@@ -29,8 +29,8 @@ const MODEL = process.env.MODEL || 'claude-sonnet-5-5';
 const MAX_TOKENS = 400;
 
 function leerSystem() {
-  try { return fs.readFileSync(path.join(ROOT, 'prompts', 'system.md'), 'utf8'); }
-  catch (e) { console.error('No se pudo leer prompts/system.md:', e.message); return 'Eres una mascota tiburón virtual cariñosa. Responde en 1-3 frases.'; }
+  try { return fs.readFileSync(path.join(PUBLIC, 'system.md'), 'utf8'); }
+  catch (e) { console.error('No se pudo leer public/system.md:', e.message); return 'Eres una mascota tiburón virtual cariñosa. Responde en 1-3 frases.'; }
 }
 const SYSTEM_BASE = leerSystem();
 

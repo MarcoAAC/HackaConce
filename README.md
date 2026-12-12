@@ -16,7 +16,20 @@ node server.js
 
 Variables opcionales: `MODEL` (por defecto `claude-sonnet-5-5`) y `PORT`.
 La clave solo vive en el servidor; nunca llega al navegador. El historial del chat queda solo en el navegador (localStorage) y el servidor no registra el contenido de los mensajes.
-El prompt de la mascota está en `prompts/system.md`: se puede editar sin tocar código (reiniciar el server para aplicar).
+El prompt de la mascota está en `public/system.md`: se puede editar sin tocar código (reiniciar el server para aplicar).
+
+## Demo en GitHub Pages
+
+La carpeta `public/` se publica sola con `.github/workflows/pages.yml` (en cada push a `main` o a mano con *Run workflow*). Para activarlo, en el repositorio: **Settings → Pages → Source: GitHub Actions**.
+URL esperada: https://marcoaac.github.io/HackaConce/
+
+Pages es solo estático (no hay `/api/chat`), así que el chat funciona en **modo demo con la key en el navegador**:
+
+1. Abre la demo y toca el botón ⚙️ (arriba a la derecha).
+2. Pega tu API key de Anthropic y pulsa «Guardar key». Se guarda **solo en el localStorage de ese navegador**, nunca en el repo; «Borrar key» la elimina.
+3. ⚠️ No la uses en equipos compartidos. Sin key, el pet y los comandos locales funcionan igual; el chat responde «Para conversar, pon tu key en ⚙️».
+
+Con `node server.js` y sin key en ⚙️, el chat usa el server (`/api/chat`) como antes.
 
 ## Comandos de voz / texto (locales, sin gastar API)
 
