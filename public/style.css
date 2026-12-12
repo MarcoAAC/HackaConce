@@ -5,7 +5,7 @@ body{font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:var(--f
 button{font:inherit;cursor:pointer;color:inherit}
 
 .barra{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;gap:8px;padding:8px calc(10px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left));background:var(--blanco);border-bottom:2px solid var(--celeste);padding-top:calc(8px + env(safe-area-inset-top))}
-.btn-ayuda,.btn-adulto{flex:1;border:2px solid var(--azul);border-radius:14px;padding:10px 8px;font-weight:700;font-size:.9rem;min-height:44px}
+.btn-ayuda,.btn-adulto{flex:1 1 0;min-width:0;white-space:normal;line-height:1.15;border:2px solid var(--azul);border-radius:14px;padding:10px 8px;font-weight:700;font-size:.9rem;min-height:44px}
 .btn-ayuda{background:var(--alerta);color:#fff;border-color:var(--alerta)}
 .btn-adulto{background:var(--amarillo);color:var(--azul)}
 
