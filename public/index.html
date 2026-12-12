@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8ED1F0">
+<title>Tiburón compañero</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="barra">
+  <button id="btn-ayuda" class="btn-ayuda" type="button">🆘 Necesito ayuda ahora</button>
+  <button id="btn-adulto" class="btn-adulto" type="button">🟡 Avisar a mi adulto</button>
+</header>
+
+<main class="app">
+  <section class="escena" id="escena" aria-label="Mascota tiburón">
+    <!-- Avatar inline: formas tomadas de assets/mascota/tiburon_sheet.svg (cuerpo + ojos + boca separados) -->
+    <svg id="tiburon" class="f-feliz" viewBox="0 0 400 400" role="img" aria-label="Tiburón mascota">
+      <defs>
+        <path id="cuerpo" d="M200 110 C290 110 330 200 325 270 C320 335 265 350 200 350 C135 350 80 335 75 270 C70 200 110 110 200 110 Z"/>
+        <clipPath id="recorte"><use href="#cuerpo"/></clipPath>
+      </defs>
+      <ellipse id="sombra" cx="200" cy="372" rx="95" ry="10" fill="#1F2A44" opacity=".12"/>
+      <g id="salto"><g id="resp"><g id="vaiven">
+        <g id="cuerpo-g">
+          <g stroke="#1F2A44" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+            <path id="cola" d="M300 300 Q345 285 360 245 Q362 285 335 300 Q365 315 365 345 Q340 320 300 318 Z" fill="#8ED1F0"/>
+            <path d="M165 118 Q200 50 240 70 Q225 95 235 125 Z" fill="#8ED1F0"/>
+            <path d="M85 270 Q50 280 45 310 Q75 305 95 295 Z" fill="#8ED1F0"/>
+            <path d="M315 270 Q350 280 355 310 Q325 305 305 295 Z" fill="#8ED1F0"/>
+          </g>
+          <use href="#cuerpo" fill="#8ED1F0"/>
+          <g clip-path="url(#recorte)">
+            <ellipse cx="200" cy="345" rx="105" ry="70" fill="#FFFFFF" stroke="#1F2A44" stroke-width="8"/>
+          </g>
+          <use href="#cuerpo" fill="none" stroke="#1F2A44" stroke-width="8" stroke-linejoin="round"/>
+        </g>
+
+        <!-- OJOS (se mueven con el puntero). Cada variante se muestra según la cara activa -->
+        <g id="ojos">
+          <g class="ojo-abierto parte para-feliz para-hablando para-preocupada">
+            <circle class="pupila" cx="160" cy="195" r="11" fill="#1F2A44"/>
+            <circle class="pupila" cx="240" cy="195" r="11" fill="#1F2A44"/>
+          </g>
+          <g class="parte para-contenta para-cuido" fill="none" stroke="#1F2A44" stroke-width="7" stroke-linecap="round">
+            <path d="M146 200 Q160 182 174 200"/><path d="M226 200 Q240 182 254 200"/>
+          </g>
+          <g class="parte para-dormida" fill="none" stroke="#1F2A44" stroke-width="7" stroke-linecap="round">
+            <path d="M146 198 Q160 210 174 198"/><path d="M226 198 Q240 210 254 198"/>
+          </g>
+          <g class="parte para-preocupada" fill="none" stroke="#1F2A44" stroke-width="7" stroke-linecap="round">
+            <path d="M142 182 L174 170"/><path d="M258 182 L226 170"/>
+          </g>
+        </g>
+
+        <!-- BOCA -->
+        <g id="boca">
+          <g class="parte para-feliz para-contenta">
+            <path d="M172 222 Q200 256 228 222 Z" fill="#1F2A44" stroke="#1F2A44" stroke-width="6" stroke-linejoin="round"/>
+          </g>
+          <g class="parte para-hablando"><ellipse cx="200" cy="232" rx="16" ry="13" fill="#1F2A44"/></g>
+          <path class="parte para-preocupada" d="M178 236 Q189 226 200 236 Q211 246 222 236" fill="none" stroke="#1F2A44" stroke-width="6" stroke-linecap="round"/>
+          <path class="parte para-cuido" d="M184 228 Q200 242 216 228" fill="none" stroke="#1F2A44" stroke-width="6" stroke-linecap="round"/>
+          <ellipse class="parte para-dormida" cx="200" cy="234" rx="8" ry="6" fill="#1F2A44"/>
+          <!-- boca que se anima al hablar o masticar (reemplaza a la de la cara) -->
+          <ellipse id="boca-anim" cx="200" cy="232" rx="15" ry="12" fill="#1F2A44"/>
+        </g>
+
+        <!-- corazón de "te cuido" -->
+        <path id="corazon" class="parte para-cuido" d="M200 315 C185 300 170 290 178 278 C185 268 197 272 200 280 C203 272 215 268 222 278 C230 290 215 300 200 315 Z" fill="#8ED1F0" stroke="#1F2A44" stroke-width="6" stroke-linejoin="round"/>
+      </g></g></g>
+
+      <!-- zzz -->
+      <g id="zzz" font-family="Segoe UI, Arial, sans-serif" font-weight="700" fill="#1F2A44">
+        <text class="z z1" x="275" y="140" font-size="34">z</text>
+        <text class="z z2" x="300" y="105" font-size="26">z</text>
+        <text class="z z3" x="320" y="75" font-size="20">z</text>
+      </g>
+
+      <!-- comida: pescadito -->
+      <g id="pez">
+        <g stroke="#1F2A44" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M-26 0 L-44 -14 L-44 14 Z" fill="#FFFFFF"/>
+          <ellipse cx="0" cy="0" rx="28" ry="16" fill="#8ED1F0"/>
+        </g>
+        <circle cx="12" cy="-4" r="3.5" fill="#1F2A44"/>
+        <path d="M-6 -8 Q-12 0 -6 8" fill="none" stroke="#1F2A44" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <div id="estado" class="estado" aria-live="polite"></div>
+  </section>
+
+  <section id="historial" class="historial" aria-live="polite"></section>
+
+  <div class="atajos">
+    <button type="button" data-cmd="salta">⬆️ Salta</button>
+    <button type="button" data-cmd="come">🐟 Come</button>
+    <button type="button" data-cmd="duerme">💤 Duerme</button>
+    <button type="button" id="btn-voz" title="Silenciar voz" aria-pressed="false">🔊</button>
+  </div>
+
+  <form id="form" class="compositor" autocomplete="off">
+    <input id="texto" type="text" placeholder="Escríbele al tiburón…" maxlength="500" enterkeyhint="send" aria-label="Mensaje">
+    <button id="btn-mic" type="button" class="mic" title="Hablar" aria-label="Hablar por micrófono" hidden>🎤</button>
+    <button id="btn-enviar" type="submit" class="enviar" aria-label="Enviar">➤</button>
+  </form>
+  <p class="aviso">Soy una IA, no una persona. Lo que escribes se guarda solo en este navegador.</p>
+</main>
+
+<!-- Panel de ayuda -->
+<div id="panel-ayuda" class="panel" hidden role="dialog" aria-modal="true" aria-labelledby="t-ayuda">
+  <div class="tarjeta">
+    <h2 id="t-ayuda">No estás solo/a. Hay personas que te pueden ayudar ahora</h2>
+    <a class="llamar" href="tel:*4141">📞 *4141 — Minsal<small>Gratis, confidencial, 24 horas</small></a>
+    <a class="llamar" href="tel:800200818">📞 Fono Infancia 800 200 818<small>Gratis</small></a>
+    <p>Si estás en peligro inmediato, avisa a un adulto que esté cerca o llama al 131 (ambulancia) o 133 (Carabineros).</p>
+    <button type="button" class="cerrar" data-cerrar>Cerrar</button>
+  </div>
+</div>
+
+<!-- Panel de aviso al adulto (SIMULADO) -->
+<div id="panel-adulto" class="panel" hidden role="dialog" aria-modal="true" aria-labelledby="t-adulto">
+  <div class="tarjeta">
+    <h2 id="t-adulto">Avisar a mi adulto de confianza</h2>
+    <p>Se enviará un aviso corto: <strong>🟡 me vendría bien hablar</strong>.</p>
+    <p class="privacidad">🔒 No se comparte el contenido de tu chat, solo ese aviso.</p>
+    <p id="adulto-resultado" class="resultado" hidden></p>
+    <button type="button" id="btn-enviar-adulto" class="primario">Enviar aviso</button>
+    <button type="button" class="cerrar" data-cerrar>Cerrar</button>
+    <p class="simulado">Demo: el envío está simulado, todavía no sale ningún mensaje real.</p>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

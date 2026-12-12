@@ -1,1 +1,39 @@
-Hola
+# Tiburón compañero — Hackaconce (Track 4)
+
+Chatbot web con una mascota virtual (un tiburón) que acompaña a adolescentes. Es cariñosa y juguetona, **no adula** (valida la emoción, no la decisión dañina), es honesta en que es una IA y, ante señales de riesgo, **deriva a ayuda humana** (*4141 del Minsal, Fono Infancia 800 200 818 y a un adulto de confianza).
+
+Incluye avatar SVG animado (parpadeo, mirada que sigue el puntero, respiración, habla, salta, come, duerme, preocupada, te cuido), chat por texto y por voz (Web Speech API), botón fijo «Necesito ayuda ahora» y «Avisar a mi adulto» (simulado).
+
+## Cómo correr
+
+Requiere Node 18 o superior. Sin `npm install`.
+
+```bash
+cp .env.example .env      # luego edita .env y pon tu ANTHROPIC_API_KEY
+node server.js
+# abrir http://localhost:3000
+```
+
+Variables opcionales: `MODEL` (por defecto `claude-sonnet-5-5`) y `PORT`.
+La clave solo vive en el servidor; nunca llega al navegador. El historial del chat queda solo en el navegador (localStorage) y el servidor no registra el contenido de los mensajes.
+El prompt de la mascota está en `prompts/system.md`: se puede editar sin tocar código (reiniciar el server para aplicar).
+
+## Comandos de voz / texto (locales, sin gastar API)
+
+Órdenes cortas que la mascota ejecuta al instante:
+
+- **salta** (también «brinca», «salta de nuevo»)
+- **come** (también «dame de comer», «alimenta»)
+- **duerme** (también «a dormir», «descansa»)
+- **despierta** (también «arriba»)
+
+Además el modelo puede disparar animaciones con etiquetas al inicio de su respuesta (`[accion:salta]`, `[accion:come]`, `[accion:duerme]`, `[accion:preocupada]`, `[accion:cuido]`, `[accion:feliz]`); el front las oculta y ejecuta la animación. Si el navegador no soporta voz, el micrófono se oculta.
+
+## Pendiente / simulado
+
+- «Avisar a mi adulto» **solo simula** el envío (no se comparte el contenido del chat).
+- Sin cuentas ni base de datos.
+
+## Herramientas de IA usadas
+
+Herramientas de IA usadas: Claude (Anthropic) para generar código y arte SVG
