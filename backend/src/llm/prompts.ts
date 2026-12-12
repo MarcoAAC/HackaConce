@@ -46,11 +46,11 @@ export function modeInstruction(level: RiskLevel, checkinMood?: string): string 
 }
 
 /**
- * El prompt de la mascota es compartido con el front MVP (`prompts/system.md` en la raíz
- * del repo), así el equipo lo edita en un solo lugar. Si no existe, se usa el integrado.
+ * El prompt de la mascota es compartido con el front MVP (`public/system.md`, que también
+ * lee el front en modo demo), así el equipo lo edita en un solo lugar. Si no existe, se usa el integrado.
  */
 function loadSystemPrompt(): string {
-  const path = process.env.PROMPT_PATH ?? fileURLToPath(new URL("../../../prompts/system.md", import.meta.url));
+  const path = process.env.PROMPT_PATH ?? fileURLToPath(new URL("../../../public/system.md", import.meta.url));
   try {
     return readFileSync(path, "utf8");
   } catch {

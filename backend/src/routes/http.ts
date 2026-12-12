@@ -1,5 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { maybeRaiseAlert } from "../alerts.js";
+import { config } from "../config.js";
 import type { DB } from "../db.js";
 import { newId, newToken } from "../ids.js";
 import { closeSession, openSession, recordCheckin } from "../monitor.js";
@@ -10,7 +12,49 @@ const Mood = z.enum(["bien", "regular", "mal", "crisis"]);
 export function registerHttp(app: FastifyInstance, db: DB) {
   app.get("/health", async () => ({ ok: true, service: "seeu" }));
 
+  // ---------- Demo (hackathon): un estudiante por navegador, sin login ----------
+  if (config.demoMode) {
+    app.post("/api/demo/student", async () => {
+      const now = Date.now();
+      let inst = db.prepare(`SELECT id FROM institutions WHERE name = 'Colegio demo'`).get() as { id: string } | undefined;
+      if (!inst) {
+        inst = { id: newId() };
+        db.prepare(`INSERT INTO institutions (id, name, created_at) VALUES (?,?,?)`).run(inst.id, "Colegio demo", now);
+        db.prepare(`INSERT INTO tutors (id, institution_id, name, role, created_at) VALUES (?,?,?,?,?)`).run(newId(), inst.id, "Orientación (demo)", "orientador", now);
+      }
+      const id = newId();
+      const token = newToken();
+      const n = (db.prepare(`SELECT COUNT(*) AS n FROM students WHERE institution_id = ?`).get(inst.id) as { n: number }).n + 1;
+      db.transaction(() => {
+        db.prepare(`INSERT INTO students (id, institution_id, alias, token, created_at) VALUES (?,?,?,?,?)`).run(id, inst!.id, `Demo-${n}`, token, now);
+        db.prepare(`INSERT INTO student_tutors (student_id, tutor_id) SELECT ?, id FROM tutors WHERE institution_id = ?`).run(id, inst!.id);
+      })();
+      return { token };
+    });
+  }
+
   // ---------- Estudiante ----------
+  app.get("/api/students/me", async (req, reply) => {
+    const st = studentFromRequest(db, req);
+    if (!st) return reply.code(401).send({ error: "unauthorized" });
+    return { alias: st.alias, consent: !!st.consent_at };
+  });
+
+  /** "Avisar a mi adulto": alerta pedida por el propio estudiante, sin contenido del chat. */
+  app.post("/api/students/me/help-request", async (req, reply) => {
+    const st = studentFromRequest(db, req);
+    if (!st) return reply.code(401).send({ error: "unauthorized" });
+    const { sessionId } = z.object({ sessionId: z.string().optional() }).parse(req.body ?? {});
+    const alert = maybeRaiseAlert(db, {
+      studentId: st.id,
+      sessionId: sessionId ?? null,
+      risk: { score: 0.6, level: "alto", trigger: false, components: { text: 0, signals: [] } },
+      extraReasons: ["student_request"],
+      force: true,
+    });
+    return { ok: true, notified: alert?.tutors.length ?? 0 };
+  });
+
   app.post("/api/students/me/consent", async (req, reply) => {
     const st = studentFromRequest(db, req);
     if (!st) return reply.code(401).send({ error: "unauthorized" });

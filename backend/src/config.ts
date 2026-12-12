@@ -7,6 +7,10 @@ export const config = {
   timezone: process.env.TZ_LOCAL ?? "America/Santiago",
   staffToken: process.env.STAFF_TOKEN ?? "dev-staff-token",
   alertWebhookUrl: process.env.ALERT_WEBHOOK_URL, // opcional: integración con el establecimiento
+  /** Crea un estudiante de demostración desde el navegador (solo hackathon / desarrollo). */
+  demoMode: process.env.DEMO_MODE === "1",
+  /** Carpeta del front que sirve el backend (por defecto ../public del repo). */
+  publicDir: process.env.PUBLIC_DIR,
 
   llm: {
     model: process.env.LLM_MODEL ?? process.env.MODEL ?? "claude-sonnet-5-5",

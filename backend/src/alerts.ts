@@ -36,7 +36,7 @@ export function reasonsFrom(risk: RiskResult): string[] {
  */
 export function maybeRaiseAlert(
   db: DB,
-  p: { studentId: string; sessionId: string | null; risk: RiskResult; excerpt?: string; now?: number },
+  p: { studentId: string; sessionId: string | null; risk: RiskResult; excerpt?: string; now?: number; extraReasons?: string[]; force?: boolean },
 ): AlertRecord | null {
   const now = p.now ?? Date.now();
   if (RANK[p.risk.level] < RANK.alto) return null;
@@ -44,11 +44,11 @@ export function maybeRaiseAlert(
   const last = db
     .prepare(`SELECT level, created_at FROM alerts WHERE student_id = ? AND status != 'resolved' ORDER BY created_at DESC LIMIT 1`)
     .get(p.studentId) as { level: RiskLevel; created_at: number } | undefined;
-  if (last && RANK[p.risk.level] <= RANK[last.level] && now - last.created_at < config.alerts.cooldownMin * 60_000) {
+  if (!p.force && last && RANK[p.risk.level] <= RANK[last.level] && now - last.created_at < config.alerts.cooldownMin * 60_000) {
     return null;
   }
 
-  const reasons = reasonsFrom(p.risk);
+  const reasons = [...(p.extraReasons ?? []), ...reasonsFrom(p.risk)];
   const excerpt = p.excerpt ? p.excerpt.slice(0, 160) : null;
   const expires = now + config.retention.textHours * 3_600_000;
   const info = db

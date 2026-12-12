@@ -4,11 +4,15 @@ Auth: `Authorization: Bearer <token>` (o `?token=` en WebSocket). Estudiante usa
 
 ## Estudiante
 
+Demo (`DEMO_MODE=1`): `POST /api/demo/student` → `{token}` crea un estudiante de prueba vinculado a "Orientación (demo)".
+
 | Método | Ruta | Cuerpo | Respuesta |
 |---|---|---|---|
 | POST | `/api/students/me/consent` | `{accepted: boolean}` | `{consent}` |
 | POST | `/api/sessions` | — | `{sessionId, opensToday}` · 403 `consent_required` |
 | POST | `/api/sessions/:id/close` | — | `{ok}` |
+| GET | `/api/students/me` | — | `{alias, consent}` |
+| POST | `/api/students/me/help-request` | `{sessionId?}` | `{ok, notified}` · alerta `alto` con razón `student_request`, sin contenido del chat |
 | POST | `/api/checkins` | `{mood: "bien"\|"regular"\|"mal"\|"crisis", sessionId?}` | `{ok, showSupport}` |
 
 ### WebSocket `/ws/chat?sessionId=…&token=…`

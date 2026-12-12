@@ -1,9 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../src/app.js";
+import { config } from "../src/config.js";
 import { openDb } from "../src/db.js";
 import { purgeExpiredText } from "../src/retention.js";
 
 const STAFF = { authorization: "Bearer dev-staff-token" };
+config.demoMode = true;
 const db = openDb(":memory:");
 const notes: Array<string | null | undefined> = [];
 const app = await buildApp(db, {
@@ -90,6 +92,21 @@ describe("flujo completo", () => {
     expect(left.n).toBe(0);
     const metrics = db.prepare(`SELECT COUNT(*) n FROM messages WHERE length > 0`).get() as { n: number };
     expect(metrics.n).toBeGreaterThan(0);
+  });
+
+  it("modo demo: estudiante sin login y aviso pedido por el estudiante", async () => {
+    const { token: t } = (await app.inject({ method: "POST", url: "/api/demo/student" })).json();
+    const h = { authorization: `Bearer ${t}` };
+    expect((await app.inject({ url: "/api/students/me", headers: h })).json().consent).toBe(false);
+    const r = (await app.inject({ method: "POST", url: "/api/students/me/help-request", headers: h, payload: {} })).json();
+    expect(r.notified).toBe(1);
+    const alerts = (await app.inject({ url: "/api/alerts?status=open", headers: STAFF })).json();
+    expect(alerts[0].reasons).toContain("student_request");
+  });
+
+  it("sirve el front y el prompt compartido", async () => {
+    expect((await app.inject({ url: "/" })).statusCode).toBe(200);
+    expect((await app.inject({ url: "/system.md" })).body).toMatch(/Seeu/);
   });
 
   it("rechaza staff sin token", async () => {

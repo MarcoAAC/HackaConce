@@ -221,6 +221,163 @@
     return d.text || '';
   }
 
+  // ======================= MODO SEEU (backend de monitoreo) =======================
+  // Si el front se sirve desde backend/ (mismo origen), el chat pasa por el backend:
+  // análisis de riesgo en tiempo real, check-in, recursos y alertas al colegio.
+  // En GitHub Pages no hay backend y se mantienen los modos demo/server de arriba.
+  const ST_LS = 'seeu.student';
+  const seeu = { activo: false, token: '', sesion: '', ws: null, abierto: null, burbujaBot: null, crudo: '', acciones: new Set(), fin: null };
+  const backendListo = fetch('health').then((r) => (r.ok ? r.json() : null)).then((d) => !!(d && d.service === 'seeu')).catch(() => false);
+  // Content-Type solo cuando hay cuerpo: Fastify rechaza JSON vacío.
+  const authH = (json = true) => (json ? { Authorization: 'Bearer ' + seeu.token, 'Content-Type': 'application/json' } : { Authorization: 'Bearer ' + seeu.token });
+
+  // Telemetría de escritura: tiempo componiendo y caracteres borrados (nunca el texto borrado).
+  const comp = { inicio: 0, teclas: 0, borrados: 0 };
+  input.addEventListener('beforeinput', (e) => {
+    if (!comp.inicio) comp.inicio = Date.now();
+    comp.teclas++;
+    if (e.inputType && e.inputType.startsWith('delete')) comp.borrados += Math.max(1, (input.selectionEnd - input.selectionStart) || 1);
+  });
+  const tomarComposicion = () => {
+    const c = comp.inicio ? { durationMs: Date.now() - comp.inicio, deletions: comp.borrados, keystrokes: comp.teclas } : undefined;
+    comp.inicio = 0; comp.teclas = 0; comp.borrados = 0;
+    return c;
+  };
+
+  async function asegurarEstudiante() {
+    seeu.token = localStorage.getItem(ST_LS) || '';
+    if (seeu.token) {
+      const r = await fetch('api/students/me', { headers: authH(false) });
+      if (r.ok) return (await r.json()).consent;
+      seeu.token = '';
+    }
+    const r = await fetch('api/demo/student', { method: 'POST' });
+    if (!r.ok) throw new Error('No hay cuenta de estudiante');
+    seeu.token = (await r.json()).token;
+    localStorage.setItem(ST_LS, seeu.token);
+    return false;
+  }
+
+  function pedirConsentimiento() {
+    return new Promise((resolve) => {
+      abrir('panel-consentimiento');
+      $('btn-aceptar-consent').onclick = async () => {
+        await fetch('api/students/me/consent', { method: 'POST', headers: authH(), body: JSON.stringify({ accepted: true }) });
+        $('panel-consentimiento').hidden = true; resolve(true);
+      };
+      $('btn-rechazar-consent').onclick = () => { $('panel-consentimiento').hidden = true; resolve(false); };
+    });
+  }
+
+  function conectar() {
+    if (seeu.ws && seeu.ws.readyState <= 1) return seeu.abierto;
+    seeu.abierto = (async () => {
+      const r = await fetch('api/sessions', { method: 'POST', headers: authH(false) });
+      if (!r.ok) throw new Error('No pude abrir la sesión');
+      seeu.sesion = (await r.json()).sessionId;
+      const url = new URL('ws/chat', location.href);
+      url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      url.search = new URLSearchParams({ sessionId: seeu.sesion, token: seeu.token });
+      const ws = new WebSocket(url);
+      seeu.ws = ws;
+      ws.onmessage = (ev) => { try { alRecibir(JSON.parse(ev.data)); } catch (_) {} };
+      ws.onclose = () => { if (seeu.fin) seeu.fin(new Error('se cortó la conexión')); seeu.ws = null; };
+      await new Promise((ok, mal) => { ws.onopen = ok; ws.onerror = () => mal(new Error('sin conexión')); });
+    })();
+    return seeu.abierto;
+  }
+
+  function alRecibir(m) {
+    switch (m.type) {
+      case 'checkin_prompt': return mostrarCheckin(m);
+      case 'resources': caraTemporal('cuido', 12000); return abrir('panel-ayuda');
+      case 'assistant_start':
+        seeu.crudo = ''; seeu.acciones = new Set();
+        estadoEl.textContent = '';
+        if (!seeu.burbujaBot) seeu.burbujaBot = burbuja('bot', ''); // el bot inicia (tras un check-in de malestar)
+        hablar(true);
+        return;
+      case 'delta': {
+        seeu.crudo += m.text;
+        const { acc, texto } = extraerAcciones(seeu.crudo);
+        for (const a of acc) if (!seeu.acciones.has(a)) { seeu.acciones.add(a); ejecutar(ALIAS[a] || a); }
+        // Oculta una etiqueta [accion:...] a medio llegar
+        seeu.burbujaBot.textContent = texto.replace(/\[[^\]]*$/, '');
+        historialEl.scrollTop = historialEl.scrollHeight;
+        return;
+      }
+      case 'assistant_end': {
+        hablar(false);
+        const final = extraerAcciones(seeu.crudo).texto.trim() || '…';
+        if (seeu.burbujaBot) seeu.burbujaBot.textContent = final;
+        historial.push({ role: 'assistant', content: final }); guardar();
+        seeu.burbujaBot = null;
+        const voz = decir(final);
+        hablar(true); voz.then(() => hablar(false));
+        if (seeu.fin) seeu.fin(null);
+        return;
+      }
+      case 'error': if (seeu.fin) seeu.fin(new Error(m.code)); return;
+    }
+  }
+
+  function mostrarCheckin(m) {
+    const caja = document.createElement('div');
+    caja.className = 'burbuja bot checkin';
+    const p = document.createElement('p'); p.textContent = m.question; caja.appendChild(p);
+    const fila = document.createElement('div'); fila.className = 'checkin-opciones';
+    const cerrar = () => caja.remove();
+    for (const o of m.options) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.title = o.label; b.setAttribute('aria-label', o.label);
+      b.innerHTML = `<span>${o.icon}</span><small></small>`; b.querySelector('small').textContent = o.label;
+      b.onclick = () => {
+        cerrar();
+        burbuja('yo', `${o.icon} ${o.label}`);
+        if (o.mood === 'mal' || o.mood === 'crisis') caraTemporal('preocupada', 6000); else acciones.feliz();
+        seeu.ws && seeu.ws.send(JSON.stringify({ type: 'checkin', mood: o.mood }));
+      };
+      fila.appendChild(b);
+    }
+    const no = document.createElement('button');
+    no.type = 'button'; no.className = 'checkin-no'; no.textContent = 'Ahora no';
+    no.onclick = () => { cerrar(); seeu.ws && seeu.ws.send(JSON.stringify({ type: 'checkin_dismiss' })); };
+    caja.appendChild(fila); caja.appendChild(no);
+    historialEl.appendChild(caja); historialEl.scrollTop = historialEl.scrollHeight;
+  }
+
+  async function enviarSeeu(texto) {
+    const compose = tomarComposicion();
+    await conectar();
+    historial.push({ role: 'user', content: texto }); guardar();
+    burbuja('yo', texto);
+    seeu.burbujaBot = burbuja('bot', '…');
+    estadoEl.textContent = 'pensando…';
+    const listo = new Promise((ok, mal) => { seeu.fin = (e) => { seeu.fin = null; e ? mal(e) : ok(); }; });
+    seeu.ws.send(JSON.stringify({ type: 'message', text: texto, compose }));
+    try { await listo; }
+    catch (e) {
+      hablar(false); estadoEl.textContent = '';
+      if (seeu.burbujaBot) { seeu.burbujaBot.className = 'burbuja sistema'; seeu.burbujaBot.textContent = 'No pude responder ahora (' + e.message + '). Si necesitas ayuda ya, usa el botón rojo de arriba.'; }
+      seeu.burbujaBot = null;
+    }
+  }
+
+  async function iniciarSeeu() {
+    if (!(await backendListo)) return;
+    try {
+      let consentido = await asegurarEstudiante();
+      if (!consentido) consentido = await pedirConsentimiento();
+      if (!consentido) { $('aviso').textContent = 'Sin tu permiso, Seeu no puede conversar desde aquí.'; return; }
+      seeu.activo = true;
+      $('btn-ajustes').hidden = true; // la key vive en el servidor
+      $('aviso').textContent = 'Soy una IA, no una persona. Tus mensajes se borran del servidor a las 48 h. Si estás en riesgo, el equipo de apoyo de tu colegio recibe un aviso.';
+      await conectar();
+    } catch (e) {
+      burbuja('sistema', 'No pude conectarme con Seeu (' + e.message + ').');
+    }
+  }
+
   let ocupado = false;
   async function enviar(texto) {
     texto = texto.trim();
@@ -228,6 +385,13 @@
     if (synth) synth.cancel();
     const cmd = comandoLocal(texto);
     if (cmd) { await responderLocal(cmd, texto); return; }
+
+    if (seeu.activo) {
+      ocupado = true; $('btn-enviar').disabled = true;
+      if (dormida) despertar(true);
+      try { await enviarSeeu(texto); } finally { ocupado = false; $('btn-enviar').disabled = false; }
+      return;
+    }
 
     ocupado = true; $('btn-enviar').disabled = true;
     if (dormida) despertar(true);
@@ -292,8 +456,14 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarTodo(); });
   // SIMULADO: no se envía nada a ningún adulto ni al servidor. Aquí iría la integración real
   // (SMS/WhatsApp/correo) enviando SOLO el aviso, nunca el contenido del chat.
-  $('btn-enviar-adulto').addEventListener('click', () => {
+  $('btn-enviar-adulto').addEventListener('click', async () => {
     const r = $('adulto-resultado');
+    if (seeu.activo) {
+      const resp = await fetch('api/students/me/help-request', { method: 'POST', headers: authH(), body: JSON.stringify({ sessionId: seeu.sesion || undefined }) }).catch(() => null);
+      r.textContent = resp && resp.ok ? 'Listo. Avisamos al equipo de apoyo de tu colegio: 🟡 me vendría bien hablar' : 'No pude enviar el aviso. Prueba de nuevo o usa el botón rojo.';
+      r.hidden = false; $('btn-enviar-adulto').hidden = !(resp && resp.ok);
+      return;
+    }
     r.textContent = 'Se envió a tu adulto de confianza: 🟡 me vendría bien hablar';
     r.hidden = false; $('btn-enviar-adulto').hidden = true;
   });
@@ -312,5 +482,6 @@
 
   // ======================= INICIO =======================
   pintarHistorial();
+  iniciarSeeu();
   window.__tiburon = { ejecutar, comandoLocal, extraerAcciones }; // útil para depurar en consola
 })();

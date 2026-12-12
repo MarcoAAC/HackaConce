@@ -1,6 +1,6 @@
 # SeeU — backend (`backend/`)
 
-Acompañamiento y contención emocional para estudiantes, con monitoreo de riesgo en tiempo real y alertas al equipo de apoyo del establecimiento. Este repo contiene **solo el backend**; el front (MVP en la raíz del repo) se conecta con el contrato de [docs/API.md](docs/API.md). Usa el mismo prompt de la mascota: [`../prompts/system.md`](../prompts/system.md).
+Acompañamiento y contención emocional para estudiantes, con monitoreo de riesgo en tiempo real y alertas al equipo de apoyo del establecimiento. Este repo contiene **solo el backend**; el front (MVP en la raíz del repo) se conecta con el contrato de [docs/API.md](docs/API.md). El backend **sirve el mismo front** (`public/`): al abrirlo desde aquí, el chat pasa por el monitoreo (pide consentimiento, check-in, recursos, alertas y "Avisar a mi adulto" real). En GitHub Pages el front sigue en modo demo. Usa el mismo prompt de la mascota: [`../public/system.md`](../public/system.md).
 
 **Stack (mínima latencia):** Node 22 + TypeScript · Fastify · WebSocket · SQLite embebido (WAL) · Claude (`claude-sonnet-5-5` por defecto, igual que el MVP; streaming).
 
@@ -8,7 +8,7 @@ Acompañamiento y contención emocional para estudiantes, con monitoreo de riesg
 cd backend
 npm install
 cp .env.example .env   # agrega ANTHROPIC_API_KEY y STAFF_TOKEN
-npm run dev            # http://localhost:3000
+npm run dev            # http://localhost:3000 → app completa (front + backend)
 npm test
 ```
 

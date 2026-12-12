@@ -106,7 +106,7 @@
     <button id="btn-mic" type="button" class="mic" title="Hablar" aria-label="Hablar por micrófono" hidden>🎤</button>
     <button id="btn-enviar" type="submit" class="enviar" aria-label="Enviar">➤</button>
   </form>
-  <p class="aviso">Soy una IA, no una persona. Lo que escribes se guarda solo en este navegador.</p>
+  <p id="aviso" class="aviso">Soy una IA, no una persona. Lo que escribes se guarda solo en este navegador.</p>
 </main>
 
 <!-- Panel de ayuda -->
@@ -130,6 +130,21 @@
     <button type="button" id="btn-enviar-adulto" class="primario">Enviar aviso</button>
     <button type="button" class="cerrar" data-cerrar>Cerrar</button>
     <p class="simulado">Demo: el envío está simulado, todavía no sale ningún mensaje real.</p>
+  </div>
+</div>
+
+<!-- Consentimiento (solo con el backend de SeeU) -->
+<div id="panel-consentimiento" class="panel" hidden role="dialog" aria-modal="true" aria-labelledby="t-consent">
+  <div class="tarjeta">
+    <h2 id="t-consent">Antes de conversar</h2>
+    <p>Seeu te acompaña y también te cuida. Para eso:</p>
+    <ul class="lista-consent">
+      <li>Revisa tus mensajes y cómo escribes (horario, ritmo) para notar si lo estás pasando mal.</li>
+      <li>Si detecta riesgo, avisa al equipo de apoyo de tu colegio.</li>
+      <li>El texto de tus mensajes se borra del servidor a las 48 horas.</li>
+    </ul>
+    <button type="button" id="btn-aceptar-consent" class="primario">Entiendo y acepto</button>
+    <button type="button" id="btn-rechazar-consent" class="cerrar">Ahora no</button>
   </div>
 </div>
 
