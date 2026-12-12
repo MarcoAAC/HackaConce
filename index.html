@@ -11,6 +11,7 @@
 <header class="barra">
   <button id="btn-ayuda" class="btn-ayuda" type="button">🆘 Necesito ayuda ahora</button>
   <button id="btn-adulto" class="btn-adulto" type="button">🟡 Avisar a mi adulto</button>
+  <button id="btn-ajustes" class="btn-ajustes" type="button" title="Ajustes" aria-label="Ajustes">⚙️</button>
 </header>
 
 <main class="app">
@@ -129,6 +130,20 @@
     <button type="button" id="btn-enviar-adulto" class="primario">Enviar aviso</button>
     <button type="button" class="cerrar" data-cerrar>Cerrar</button>
     <p class="simulado">Demo: el envío está simulado, todavía no sale ningún mensaje real.</p>
+  </div>
+</div>
+
+<!-- Ajustes: key de Anthropic en el navegador (MODO DEMO) -->
+<div id="panel-ajustes" class="panel" hidden role="dialog" aria-modal="true" aria-labelledby="t-ajustes">
+  <div class="tarjeta">
+    <h2 id="t-ajustes">Ajustes</h2>
+    <p class="privacidad">⚠️ Modo demo: la key queda solo en este navegador; no la uses en equipos compartidos.</p>
+    <label for="input-key">API key de Anthropic</label>
+    <input id="input-key" type="password" autocomplete="off" placeholder="sk-ant-…">
+    <p id="estado-key" class="simulado"></p>
+    <button type="button" id="btn-guardar-key" class="primario">Guardar key</button>
+    <button type="button" id="btn-borrar-key" class="cerrar">Borrar key</button>
+    <button type="button" class="cerrar" data-cerrar>Cerrar</button>
   </div>
 </div>
 

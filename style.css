@@ -110,3 +110,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 @media (prefers-reduced-motion:reduce){
   #resp,#vaiven{animation:none!important}
 }
+
+/* Ajustes */
+.btn-ajustes{flex:0 0 44px;border:2px solid var(--azul);border-radius:14px;background:#fff;opacity:.7;min-height:44px}
+.tarjeta label{font-weight:700;font-size:.9rem}
+.tarjeta input{border:2px solid var(--azul);border-radius:12px;padding:12px;font-size:16px;width:100%}

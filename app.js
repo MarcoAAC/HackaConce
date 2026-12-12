@@ -185,6 +185,42 @@
     hablar(true); await escribir(b, cmd.resp); hablar(false); hablar(true); await voz; hablar(false);
   }
 
+  // ======================= API: key en el navegador o server =======================
+  const KEY_LS = 'seeu.apikey';
+  const MODELO = 'claude-sonnet-5-5';
+  let systemPrompt = '';
+  // Fuente única del prompt: public/system.md (el server también lo lee de ahí). Ruta relativa para Pages.
+  const systemListo = fetch('system.md').then((r) => (r.ok ? r.text() : '')).then((t) => { systemPrompt = t; }).catch(() => {});
+  const getKey = () => { try { return (localStorage.getItem(KEY_LS) || '').trim(); } catch (_) { return ''; } };
+
+  async function pedirRespuesta(mensajes, hora) {
+    const key = getKey();
+    if (key) {
+      // MODO DEMO: llamada directa desde el navegador con la key del usuario (solo en su localStorage).
+      await systemListo;
+      const system = (systemPrompt || 'Eres Seeu, una mascota tiburón virtual cariñosa. Responde en 1-3 frases.') + `\n\n(Hora local de la persona: ${hora}.)`;
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify({ model: MODELO, max_tokens: 400, system, messages: mensajes }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error((d.error && d.error.message) || 'error ' + r.status);
+      return (d.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
+    }
+    // MODO SERVER: ruta relativa (funciona bajo /HackaConce/). En Pages no existe -> 404.
+    let r;
+    try { r = await fetch('api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: mensajes, hora }) }); }
+    catch (_) { throw new Error('SIN_KEY'); }
+    if (r.status === 404 || r.status === 405 || r.status === 501) throw new Error('SIN_KEY');
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      if (r.status === 503) throw new Error('SIN_KEY');
+      throw new Error(d.error || 'error ' + r.status);
+    }
+    return d.text || '';
+  }
+
   let ocupado = false;
   async function enviar(texto) {
     texto = texto.trim();
@@ -204,10 +240,8 @@
       const mensajes = historial.filter((m) => !m.local).map(({ role, content }) => ({ role, content })).slice(-20);
       const d = new Date();
       const hora = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
-      const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: mensajes, hora }) });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(data.error || 'error ' + r.status);
-      const { acc, texto: limpio } = extraerAcciones(data.text || '');
+      const texto_ia = await pedirRespuesta(mensajes, hora);
+      const { acc, texto: limpio } = extraerAcciones(texto_ia || '');
       const final = limpio || '…';
       for (const a of acc) ejecutar(ALIAS[a] || a);
       historial.push({ role: 'assistant', content: final }); guardar();
@@ -218,9 +252,11 @@
     } catch (e) {
       historial.pop(); guardar(); // no dejar un mensaje sin respuesta en el historial
       espera.className = 'burbuja sistema';
-      espera.textContent = 'No pude responder ahora (' + e.message + '). Si necesitas ayuda ya, usa el botón rojo de arriba.';
+      espera.textContent = e.message === 'SIN_KEY'
+        ? 'Para conversar, pon tu key en ⚙️'
+        : 'No pude responder ahora (' + e.message + '). Si necesitas ayuda ya, usa el botón rojo de arriba.';
       estadoEl.textContent = '';
-      caraTemporal('preocupada', 4000);
+      if (e.message !== 'SIN_KEY') caraTemporal('preocupada', 4000);
     } finally { ocupado = false; $('btn-enviar').disabled = false; }
   }
 
@@ -261,6 +297,18 @@
     r.textContent = 'Se envió a tu adulto de confianza: 🟡 me vendría bien hablar';
     r.hidden = false; $('btn-enviar-adulto').hidden = true;
   });
+
+  // ======================= AJUSTES (key en el navegador) =======================
+  const inKey = $('input-key'), estadoKey = $('estado-key');
+  const pintarKey = () => { estadoKey.textContent = getKey() ? 'Hay una key guardada en este navegador.' : 'No hay key guardada.'; inKey.value = ''; };
+  $('btn-ajustes').addEventListener('click', () => { pintarKey(); abrir('panel-ajustes'); });
+  $('btn-guardar-key').addEventListener('click', () => {
+    const k = inKey.value.trim();
+    if (!k) return;
+    try { localStorage.setItem(KEY_LS, k); } catch (_) {}
+    pintarKey();
+  });
+  $('btn-borrar-key').addEventListener('click', () => { try { localStorage.removeItem(KEY_LS); } catch (_) {} pintarKey(); });
 
   // ======================= INICIO =======================
   pintarHistorial();
